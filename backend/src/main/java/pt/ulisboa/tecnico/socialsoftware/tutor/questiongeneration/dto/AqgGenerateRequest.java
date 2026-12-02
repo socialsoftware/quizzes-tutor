@@ -23,7 +23,7 @@ public record AqgGenerateRequest(
         @JsonProperty("chunk_ids") List<String> chunkIds,
         // what to ask about inside the topic
         String focus,
-        // the model the teacher picked, tried before the service's usual ones; null for the usual ones
+        // the model the teacher picked, the only one asked; null for the usual ones
         @JsonProperty("chosen_model") @JsonInclude(JsonInclude.Include.NON_NULL) ChosenModel chosenModel,
         // the asking teacher's own API keys by provider; empty when they have none
         @JsonProperty("api_keys") @JsonInclude(JsonInclude.Include.NON_EMPTY) Map<String, String> apiKeys) {

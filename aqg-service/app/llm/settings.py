@@ -123,11 +123,11 @@ class LlmSettings(CamelModel):
         return [self.primary, *self.fallbacks]
 
     def chain_for(self, chosen: "ModelChoice | None") -> list[ModelChoice]:
-        """The models in order of use: the one a teacher picked (if any) before the usual ones."""
-        usual = self.choices()
-        if chosen is None:
-            return usual
-        return [chosen, *(choice for choice in usual if choice != chosen)]
+        """The models in order of use. A teacher who picked a model gets that model only: if it fails the job
+        fails with its error, instead of the text of the course going to a provider they did not choose."""
+        if chosen is not None:
+            return [chosen]
+        return self.choices()
 
     def model_configs(self, api_keys: dict[str, str] | None = None, chosen: "ModelChoice | None" = None) -> list[ModelConfig]:
         """The models in order of use. `api_keys` (by provider) are the asking teacher's own keys, used

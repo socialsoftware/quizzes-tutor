@@ -60,7 +60,7 @@ MAX_QUESTIONS_PER_JOB = 10
 
 
 class ChosenModel(BaseModel):
-    """The model a teacher picked for a request. The Tutor checks they may; it is tried before the usual ones."""
+    """The model a teacher picked for a request. The Tutor checks they may; it is the only one asked."""
 
     provider: str
     model: str = Field(min_length=1, max_length=200, pattern=r"^[A-Za-z0-9._:/@+\-]+$")
@@ -94,7 +94,7 @@ class GenerationRequest(BaseModel):
     # Stems already in the course, so new drafts that repeat one are retried
     existing_stems: list[str] = Field(default_factory=list, max_length=5000)
     model: ModelConfig | None = None
-    # The model the teacher picked, tried before the service's usual ones
+    # The model the teacher picked, the only one asked (the usual ones are for requests without a choice)
     chosen_model: ChosenModel | None = None
     # The asking teacher's own API keys by provider. Used for this request only: never stored,
     # printed or sent back

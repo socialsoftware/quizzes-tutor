@@ -115,13 +115,13 @@ def test_the_suggested_reply_uses_the_teachers_key_too(tmp_path):
     assert [config.api_key for config in seen] == [KEY]
 
 
-def test_the_model_a_teacher_picked_is_tried_first_with_their_key_and_the_usual_ones_follow(tmp_path):
+def test_the_model_a_teacher_picked_is_the_only_one_asked_and_uses_their_key(tmp_path):
     seen = []
     client = TestClient(app_with(tmp_path, FakeLLM([good_question(), GROUNDED, CLEAN_DISTRACTORS]), seen))
 
     ask(client, chosen_model={"provider": "openai", "model": "gpt-4o-mini"}, api_keys={"openai": KEY})
 
-    assert [(config.model, config.api_key) for config in seen] == [("gpt-4o-mini", KEY), ("nvidia_nim/m", None)]
+    assert [(config.model, config.api_key) for config in seen] == [("gpt-4o-mini", KEY)]
 
 
 def test_a_model_picked_that_is_already_the_main_one_is_not_tried_twice(tmp_path):
@@ -163,4 +163,27 @@ def test_a_teacher_with_a_key_of_another_provider_litellm_knows_can_pick_a_model
     response = ask(client, chosen_model={"provider": "gemini", "model": "gemini-2.5-flash"}, api_keys={"gemini": KEY})
 
     assert response.status_code == 202
-    assert [(config.model, config.api_key) for config in seen] == [("gemini/gemini-2.5-flash", KEY), ("nvidia_nim/m", None)]
+    assert [(config.model, config.api_key) for config in seen] == [("gemini/gemini-2.5-flash", KEY)]
+
+
+def test_when_the_model_a_teacher_picked_fails_the_job_fails_and_no_other_provider_gets_the_text(tmp_path):
+    class Down:
+        model_id = "gemini/gemini-2.5-flash"
+
+        def complete(self, system, user):
+            raise RuntimeError("503 UNAVAILABLE: high demand")
+
+    seen = []
+
+    def factory(config):
+        seen.append(config)
+        return Down() if config.model.startswith("gemini/") else FakeLLM([good_question(), GROUNDED, CLEAN_DISTRACTORS])
+
+    client = TestClient(create_app(settings(tmp_path, provider="nvidia_nim", model="m"), provider_factory=factory))
+
+    response = ask(client, chosen_model={"provider": "gemini", "model": "gemini-2.5-flash"}, api_keys={"gemini": KEY})
+    job = client.get(f"/jobs/{response.json()['id']}").json()
+
+    assert [config.model for config in seen] == ["gemini/gemini-2.5-flash"]  # the usual model was never asked
+    assert job["status"] == "FAILED"
+    assert "503" in job["error"] or "UNAVAILABLE" in job["error"] or "unavailable" in job["error"].lower()

@@ -210,7 +210,7 @@ const modelItems = computed(() => {
 const modelHint = computed(() =>
   models.value && models.value.models.length === 0 && ownKeyProviders.value.length === 0
     ? 'The administrator has not listed other models; with your own API key you can pick any of its provider'
-    : 'The one that writes the questions; if it fails the usual ones take over'
+    : 'The only one that writes the questions: if it fails the request fails, and the text is not sent to any other model. "Usual" uses the administrator\'s models, with the next one taking over if one fails'
 );
 
 // The model picked, as it goes in the request; null for the usual ones
