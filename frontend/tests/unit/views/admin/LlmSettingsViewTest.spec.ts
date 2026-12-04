@@ -83,6 +83,39 @@ describe('LlmSettingsView', () => {
     expect(saveButton(wrapper).attributes('disabled')).toBeDefined();
   });
 
+  test('the page is in sections, each with a one-line summary, and a sentence says who writes the questions', async () => {
+    const wrapper = await mountPage();
+
+    const titles = wrapper.findAll('.v-expansion-panel-title').map((title) => title.text());
+    expect(titles).toHaveLength(5);
+    expect(titles[0]).toContain('1. Providers and API keys');
+    expect(titles[0]).toContain('2 providers ready');
+    expect(titles[1]).toContain('Main: NVIDIA NIM / nvidia/nemotron-3-ultra-550b-a55b, 1 fallback');
+    expect(titles[2]).toContain('None listed');
+    expect(titles[3]).toContain('1 model installed');
+    const summary = wrapper.find('[data-cy="LlmSummary"]').text();
+    expect(summary).toContain('Questions are written by NVIDIA NIM / nvidia/nemotron-3-ultra-550b-a55b');
+    expect(summary).toContain('1 other model takes over');
+    expect(summary).toContain('Teachers cannot pick another model');
+  });
+
+  test('the keys and the models are open at first and the rest is closed', async () => {
+    const wrapper = await mountPage();
+
+    expect(vm(wrapper).openPanels).toEqual([0, 1]);
+    const open = wrapper.findAll('.v-expansion-panel').map((panel) => panel.classes().includes('v-expansion-panel--active'));
+    expect(open).toEqual([true, true, false, false, false]);
+  });
+
+  test('a provider without a key says where to give one', async () => {
+    const wrapper = await mountPage();
+
+    vm(wrapper).draft.fallbacks[0] = { provider: 'openai', model: 'gpt-4o-mini' };
+    await flushPromises();
+
+    expect(wrapper.find('[data-cy="MissingKey"]').text()).toContain('1. Providers and API keys');
+  });
+
   test('each provider in use offers the models it lists, read once', async () => {
     const wrapper = await mountPage();
 

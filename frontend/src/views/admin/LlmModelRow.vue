@@ -22,29 +22,29 @@
       :menu-props="{ contentClass: 'text-left' }"
       data-cy="LlmModel"
       @update:model-value="changeModel"
-    >
-      <template v-slot:append>
-        <v-btn
-          icon="fas fa-sync"
-          size="x-small"
-          variant="text"
-          :title="`Read the models of ${providerName} again`"
-          :disabled="modelsLoading"
-          data-cy="RefreshModels"
-          @click.stop="emit('refresh-models', modelValue.provider)"
-        />
-      </template>
-    </v-combobox>
-    <v-btn
-      variant="text"
-      size="small"
-      :loading="testing"
-      :disabled="!modelValue.model || !hasKey"
-      data-cy="TestModel"
-      @click="test"
-    >
-      Test
-    </v-btn>
+    />
+    <div class="row-actions d-flex align-center">
+      <v-btn
+        icon="fas fa-sync"
+        size="small"
+        variant="text"
+        :title="`Read the models of ${providerName} again`"
+        :disabled="modelsLoading"
+        data-cy="RefreshModels"
+        @click="emit('refresh-models', modelValue.provider)"
+      />
+      <v-btn
+        variant="text"
+        size="small"
+        :loading="testing"
+        :disabled="!modelValue.model || !hasKey"
+        data-cy="TestModel"
+        @click="test"
+      >
+        Test
+      </v-btn>
+      <slot />
+    </div>
     <v-tooltip v-if="result" location="bottom" :disabled="result.ok">
       <template v-slot:activator="{ props: activatorProps }">
         <v-chip size="small" :color="result.ok ? 'green' : 'red'" v-bind="activatorProps" data-cy="TestResult">
@@ -53,9 +53,8 @@
       </template>
       <span>{{ result.error }}</span>
     </v-tooltip>
-    <slot />
     <div v-if="!hasKey" class="text-error text-caption w-100" data-cy="MissingKey">
-      There is no API key for {{ providerName }} in the generation service's .env: set it there to use this provider.
+      There is no API key for {{ providerName }}: give one in "1. Providers and API keys" above, or set it in the generation service's .env.
     </div>
     <div v-if="result && !result.ok" class="text-error text-caption w-100" data-cy="TestError">{{ result.error }}</div>
   </div>
@@ -151,5 +150,12 @@ const test = async () => {
 
 .model {
   flex: 1 1 300px;
+}
+
+// Beside the input line, not the middle of the field with its hint, and apart from each other
+.row-actions {
+  gap: 8px;
+  align-self: flex-start;
+  margin-top: 8px;
 }
 </style>

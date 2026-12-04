@@ -2,12 +2,24 @@
   <v-card class="table llm-settings" data-cy="LlmSettings">
     <v-card-title>Question generation model</v-card-title>
     <v-card-subtitle class="text-wrap">
-      Which models write the generated questions and the reply drafts in discussions. The API keys are given below
-      (encrypted, never shown again) or in the generation service's .env file.
+      Which models write the generated questions and the reply drafts in discussions. Go through the sections in order:
+      first the providers' API keys (encrypted, never shown again, or set in the generation service's .env file), then the models.
     </v-card-subtitle>
 
     <v-card-text v-if="view && draft">
-      <h3 class="text-subtitle-1 font-weight-medium mt-2">API keys of the site</h3>
+      <v-alert type="info" variant="tonal" density="compact" class="mb-4 text-left" data-cy="LlmSummary">
+        {{ summary }}
+      </v-alert>
+
+      <v-expansion-panels v-model="openPanels" multiple variant="accordion" data-cy="LlmPanels">
+        <v-expansion-panel eager data-cy="PanelKeys">
+          <v-expansion-panel-title>
+            <div>
+              <div class="font-weight-medium">1. Providers and API keys</div>
+              <div class="text-caption text-medium-emphasis">{{ keysSummary }}</div>
+            </div>
+          </v-expansion-panel-title>
+          <v-expansion-panel-text>
       <p class="text-caption text-medium-emphasis">
         The keys the service uses for everyone who has none of their own, for any provider LiteLLM supports. They are
         checked with the provider when given, kept encrypted, and a key given here wins over the one in the service's .env.
@@ -21,7 +33,18 @@
         @remove="removeSiteKey"
       />
 
-      <h3 class="text-subtitle-1 font-weight-medium mt-6">Main model</h3>
+          </v-expansion-panel-text>
+        </v-expansion-panel>
+
+        <v-expansion-panel eager data-cy="PanelModels">
+          <v-expansion-panel-title>
+            <div>
+              <div class="font-weight-medium">2. Models that write the questions</div>
+              <div class="text-caption text-medium-emphasis">{{ modelsSummary }}</div>
+            </div>
+          </v-expansion-panel-title>
+          <v-expansion-panel-text>
+            <h3 class="text-subtitle-1 font-weight-medium">Main model</h3>
       <llm-model-row
         v-model="draft.primary"
         :providers="view.providers"
@@ -34,10 +57,12 @@
         @refresh-models="loadModels($event, true)"
       />
 
-      <h3 class="text-subtitle-1 font-weight-medium mt-6">Fallbacks</h3>
+
+            <h3 class="text-subtitle-1 font-weight-medium mt-6">Fallbacks</h3>
       <p class="text-caption text-medium-emphasis">
-        Tried in this order when the model above fails: the provider is down or overloaded, the model was withdrawn
-        or it took longer than the timeout.
+        Tried in this order when the main model fails (the provider is down or overloaded, the model was withdrawn
+        or it took longer than the timeout). They only apply to requests where the teacher did not pick a model: a
+        teacher's pick is the only model asked, so their course text never goes to a provider they did not choose.
       </p>
       <llm-model-row
         v-for="(fallback, index) in draft.fallbacks"
@@ -68,7 +93,17 @@
         Add fallback
       </v-btn>
 
-      <h3 class="text-subtitle-1 font-weight-medium mt-6">Models teachers can pick</h3>
+          </v-expansion-panel-text>
+        </v-expansion-panel>
+
+        <v-expansion-panel eager data-cy="PanelTeachers">
+          <v-expansion-panel-title>
+            <div>
+              <div class="font-weight-medium">3. Models teachers can pick</div>
+              <div class="text-caption text-medium-emphasis">{{ teachersSummary }}</div>
+            </div>
+          </v-expansion-panel-title>
+          <v-expansion-panel-text>
       <p class="text-caption text-medium-emphasis">
         List the models that work for this use case and that the service's own key may pay for (the free ones, for
         instance): any teacher can then pick them when asking for questions. Use <b>Test</b> to check each one. A teacher
@@ -93,7 +128,17 @@
         Add a model
       </v-btn>
 
-      <h3 class="text-subtitle-1 font-weight-medium mt-6">Ollama</h3>
+          </v-expansion-panel-text>
+        </v-expansion-panel>
+
+        <v-expansion-panel eager data-cy="PanelOllama">
+          <v-expansion-panel-title>
+            <div>
+              <div class="font-weight-medium">Local models (Ollama)</div>
+              <div class="text-caption text-medium-emphasis">{{ ollamaSummary }}</div>
+            </div>
+          </v-expansion-panel-title>
+          <v-expansion-panel-text>
       <v-text-field
         v-model="draft.ollamaBaseUrl"
         label="Address of the Ollama server"
@@ -160,7 +205,17 @@
         <span :class="state === 'done' ? 'text-green' : state === 'downloading' ? 'text-primary' : 'text-error'">{{ pullLabel(state) }}</span>
       </div>
 
-      <h3 class="text-subtitle-1 font-weight-medium mt-6">Generation</h3>
+          </v-expansion-panel-text>
+        </v-expansion-panel>
+
+        <v-expansion-panel eager data-cy="PanelGeneration">
+          <v-expansion-panel-title>
+            <div>
+              <div class="font-weight-medium">Generation options</div>
+              <div class="text-caption text-medium-emphasis">Timeout {{ draft.timeout }} s, {{ draft.maxRetries }} rewrites, {{ draft.contextChars }} characters of material</div>
+            </div>
+          </v-expansion-panel-title>
+          <v-expansion-panel-text>
       <v-row>
         <v-col cols="12" sm="4">
           <v-text-field
@@ -208,6 +263,9 @@
         label="Offer teachers a reply draft in discussions (sends the student's message to the model provider)"
         data-cy="LlmDiscussions"
       />
+          </v-expansion-panel-text>
+        </v-expansion-panel>
+      </v-expansion-panels>
     </v-card-text>
 
     <v-card-actions v-if="view && draft" class="flex-wrap">
@@ -356,6 +414,46 @@ const problems = computed(() => {
   if (rangeError(settings.contextChars, 2000, 60000).length > 0 || !Number.isInteger(settings.contextChars))
     found.push('Characters of material: a whole number from 2000 to 60000');
   return found;
+});
+
+// Sections: the keys and the models are open at first, the rest only when needed
+const openPanels = ref<number[]>([0, 1]);
+
+const label = (provider: string) => providerLabel(provider, view.value?.providerNames ?? {});
+const modelName = (choice: { provider: string; model: string }) => (choice.model.trim() === '' ? 'no model yet' : `${label(choice.provider)} / ${choice.model}`);
+const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
+
+const keysSummary = computed(() => {
+  const ready = Object.values(view.value?.keys ?? {}).filter(Boolean).length;
+  const given = siteKeys.value?.keys.length ?? 0;
+  return `${plural(ready, 'provider ready', 'providers ready')}` + (given > 0 ? `, ${plural(given, 'key', 'keys')} given here` : ', none given here (only the service\'s .env)');
+});
+
+const modelsSummary = computed(() => {
+  if (!draft.value) return '';
+  const backups = draft.value.fallbacks.length;
+  return `Main: ${modelName(draft.value.primary)}` + (backups > 0 ? `, ${plural(backups, 'fallback', 'fallbacks')}` : ', no fallbacks');
+});
+
+const teachersSummary = computed(() => {
+  const count = draft.value?.teacherModels.length ?? 0;
+  return count === 0 ? 'None listed: teachers use the models above (or any model of a provider they give their own key for)' : plural(count, 'model teachers can pick', 'models teachers can pick');
+});
+
+const ollamaSummary = computed(() =>
+  ollama.value.error ? 'The server does not answer' : ollama.value.models.length === 0 ? 'No model installed' : `${plural(ollama.value.models.length, 'model', 'models')} installed`
+);
+
+const summary = computed(() => {
+  if (!draft.value) return '';
+  const backups = draft.value.fallbacks.length;
+  const teachers = draft.value.teacherModels.length;
+  return (
+    `Questions are written by ${modelName(draft.value.primary)}` +
+    (backups > 0 ? `; if it fails, ${plural(backups, 'other model takes', 'other models take')} over in order` : '; there is no fallback') +
+    `. ${teachers > 0 ? `Teachers can pick one of ${teachers} more` : 'Teachers cannot pick another model'}` +
+    ', and a teacher with their own API key can pick any model of that provider (it is then the only model asked).'
+  );
 });
 
 const valid = computed(() => !!draft.value && !!view.value && problems.value.length === 0);
