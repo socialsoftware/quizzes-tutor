@@ -75,6 +75,12 @@ class ChosenModel(BaseModel):
         return provider
 
 
+# The keys that come with a request are those of the site plus the teacher's, one for each provider, and
+# there are fewer than this many providers: a limit lower than that refused the request of whoever had keys
+# for several providers
+MAX_API_KEYS = 64
+
+
 class GenerationRequest(BaseModel):
     course_id: int
     topic: str
@@ -98,7 +104,7 @@ class GenerationRequest(BaseModel):
     chosen_model: ChosenModel | None = None
     # The asking teacher's own API keys by provider. Used for this request only: never stored,
     # printed or sent back
-    api_keys: dict[str, str] = Field(default_factory=dict, exclude=True, repr=False, max_length=4)
+    api_keys: dict[str, str] = Field(default_factory=dict, exclude=True, repr=False, max_length=MAX_API_KEYS)
 
     @model_validator(mode="after")
     def needs_context(self) -> "GenerationRequest":
@@ -183,7 +189,7 @@ class DiscussionSuggestRequest(BaseModel):
     chunk_ids: list[str] = Field(default_factory=list, max_length=MAX_CHUNK_IDS)
     top_k: int = Field(default=3, ge=1, le=10)
     # The asking teacher's own API keys by provider (see GenerationRequest.api_keys)
-    api_keys: dict[str, str] = Field(default_factory=dict, exclude=True, repr=False, max_length=4)
+    api_keys: dict[str, str] = Field(default_factory=dict, exclude=True, repr=False, max_length=MAX_API_KEYS)
     language: str | None = Field(default=None, max_length=40)
     model: "ModelConfig | None" = None
 

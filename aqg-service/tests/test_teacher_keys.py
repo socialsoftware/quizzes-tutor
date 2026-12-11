@@ -187,3 +187,15 @@ def test_when_the_model_a_teacher_picked_fails_the_job_fails_and_no_other_provid
     assert [config.model for config in seen] == ["gemini/gemini-2.5-flash"]  # the usual model was never asked
     assert job["status"] == "FAILED"
     assert "503" in job["error"] or "UNAVAILABLE" in job["error"] or "unavailable" in job["error"].lower()
+
+
+def test_a_request_with_the_keys_of_many_providers_is_accepted(tmp_path):
+    # the site's keys and the teacher's together are one for each provider that has one, which is often more than four
+    seen = []
+    client = TestClient(app_with(tmp_path, FakeLLM([good_question(), GROUNDED, CLEAN_DISTRACTORS]), seen))
+    keys = {provider: f"key-{provider}-123456" for provider in ("nvidia_nim", "openai", "anthropic", "gemini", "groq", "mistral", "deepseek")}
+
+    response = ask(client, api_keys=keys)
+
+    assert response.status_code == 202
+    assert [config.api_key for config in seen] == [keys["nvidia_nim"]]
