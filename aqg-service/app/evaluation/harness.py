@@ -14,6 +14,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from app.evaluation.safe_paths import under
 from app.evaluation.pipeline import generate_verified_question
 from app.llm.provider import LLMProvider
 from app.schema import Chunk, Difficulty, GenerationRequest, GroundingMode, OutcomeStatus
@@ -58,8 +59,9 @@ class EvalCase:
         )
 
 
-def load_cases(path: Path) -> list[EvalCase]:
-    raw = json.loads(Path(path).read_text(encoding="utf-8"))
+def load_cases(path: Path, root: Path | None = None) -> list[EvalCase]:
+    """The cases of a JSON file inside `root` (the folder the tool is run from, unless another is given)."""
+    raw = json.loads(under(root or Path.cwd(), path).read_text(encoding="utf-8"))
     return [
         EvalCase(
             id=str(item["id"]),

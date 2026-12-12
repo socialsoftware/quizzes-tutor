@@ -6,6 +6,7 @@ The document is read and cut into pieces exactly as the service does it. Each ca
 consecutive pieces from evenly spaced places of the document, as the text of one topic; its topic
 is the last heading of the first piece. Difficulties alternate between EASY, MEDIUM and HARD so
 that every model is tried at each of them.
+The document and --out must be inside the folder the tool is run from.
 """
 import argparse
 import json
@@ -15,6 +16,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from app.chunking.outline import clean_headings  # noqa: E402
+from app.evaluation.safe_paths import under  # noqa: E402
 from app.chunking.splitter import split_markdown  # noqa: E402
 from app.ingestion.adapters import adapter_for, build_parsers  # noqa: E402
 
@@ -54,7 +56,14 @@ def main() -> None:
     parser.add_argument("--out", type=Path, default=Path("cases.json"))
     args = parser.parse_args()
 
-    document = adapter_for(args.document.name, build_parsers()).extract(args.document)
+    # The document is read and the cases written inside the folder the tool is run from
+    try:
+        source = under(Path.cwd(), args.document)
+        args.out = under(Path.cwd(), args.out)
+    except ValueError as error:
+        parser.error(str(error))
+
+    document = adapter_for(source.name, build_parsers()).extract(source)
     markdown = clean_headings(document.markdown, list(document.toc))
     cases = build_cases(markdown, args.cases, args.chunks, args.language, args.grounding)
     args.out.write_text(json.dumps(cases, ensure_ascii=False, indent=2), encoding="utf-8")

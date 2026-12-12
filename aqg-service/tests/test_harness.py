@@ -180,7 +180,7 @@ def test_cases_are_read_with_their_defaults(tmp_path):
          "chunks": [{"id": "y", "text": "u", "source": "A > B"}]},
     ]), encoding="utf-8")
 
-    first, second = load_cases(path)
+    first, second = load_cases(path, root=path.parent)
 
     assert (first.id, first.difficulty.value, first.grounding_mode.value, first.language) == ("1", "MEDIUM", "STRICT", None)
     assert (second.difficulty.value, second.grounding_mode.value, second.language) == ("HARD", "ENRICHED", "Portuguese")
@@ -210,3 +210,28 @@ def test_a_reason_that_fails_two_attempts_of_one_draft_is_counted_once():
 
     assert result.retries == 2 and len(result.failures) == 2
     assert summarize([result])["failure_kinds"] == {"option_length": 1}
+
+
+def test_the_tools_only_reach_files_inside_the_folder_they_are_run_from(tmp_path):
+    from app.evaluation.safe_paths import under
+
+    (tmp_path / "cases").mkdir()
+    (tmp_path / "cases" / "a.json").write_text("[]")
+    outside = tmp_path.parent / "other.json"
+
+    assert under(tmp_path, "cases/a.json") == (tmp_path / "cases" / "a.json").resolve()
+    assert under(tmp_path, tmp_path / "cases" / "a.json") == (tmp_path / "cases" / "a.json").resolve()
+    for bad in ("../other.json", outside, "/etc/passwd", "cases/../../other.json"):
+        with pytest.raises(ValueError, match="outside"):
+            under(tmp_path, bad)
+
+
+def test_a_link_inside_the_folder_that_points_outside_is_refused(tmp_path):
+    from app.evaluation.safe_paths import under
+
+    target = tmp_path.parent / "secret.json"
+    target.write_text("[]")
+    (tmp_path / "link.json").symlink_to(target)
+
+    with pytest.raises(ValueError, match="outside"):
+        under(tmp_path, "link.json")

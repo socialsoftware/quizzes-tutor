@@ -13,6 +13,7 @@ combination runs on every case. Keys come from the environment (OPENAI_API_KEY, 
 NVIDIA_NIM_API_KEY), like in the service. The system file may contain {language}, which is replaced
 by the case's language (or "Write in the language of the context."). Writes results.json (every
 draft, every failure) and report.md (the comparison table) into --out and prints the table.
+The files (cases, system files, --out) must be inside the folder the tool is run from.
 """
 import argparse
 import json
@@ -22,6 +23,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from app.evaluation.harness import load_cases, render_markdown, run_variant, summarize  # noqa: E402
+from app.evaluation.safe_paths import under  # noqa: E402
 from app.generation.prompts import system_prompt  # noqa: E402
 from app.llm.provider import LiteLLMProvider  # noqa: E402
 from app.schema import ModelConfig  # noqa: E402
@@ -52,8 +54,14 @@ def main() -> None:
     parser.add_argument("--out", type=Path, default=Path("eval-run"))
     args = parser.parse_args()
 
-    cases = load_cases(args.cases)[: args.limit]
-    prompts = {"default": None, **{path: Path(path).read_text(encoding="utf-8") for path in args.system_file}}
+    # Files are read and written inside the folder the tool is run from
+    here = Path.cwd()
+    try:
+        cases = load_cases(args.cases, here)[: args.limit]
+        prompts = {"default": None, **{path: under(here, path).read_text(encoding="utf-8") for path in args.system_file}}
+        args.out = under(here, args.out)
+    except ValueError as error:
+        parser.error(str(error))
     args.out.mkdir(parents=True, exist_ok=True)
 
     all_results, summaries = {}, {}
