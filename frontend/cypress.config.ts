@@ -1,4 +1,5 @@
 import { defineConfig } from 'cypress';
+import { retryWhileReferenced } from './tests/e2e/dbRetry';
 
 const { Client } = require('pg');
 const { execFile } = require('child_process');
@@ -68,7 +69,10 @@ export default defineConfig({
           return queryDB(query, credentials);
         },
         execSql(command: string) {
-          return runPsql(command, credentials);
+          // A DELETE can meet a row that a request of the page is still inserting: it is tried again (see dbRetry.ts)
+          return /\bdelete\b/i.test(command)
+            ? retryWhileReferenced(() => runPsql(command, credentials))
+            : runPsql(command, credentials);
         },
       });
     },

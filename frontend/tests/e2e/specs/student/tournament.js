@@ -6,9 +6,11 @@ describe('Student walkthrough', () => {
   });
 
   afterEach(() => {
-    cy.afterEachTournament();
+    // Leave the page first: the application may still be saving the last thing the test asked for, and the
+    // cleanup would delete rows that request is about to reference
     cy.contains('Demo Course').click();
     cy.logout();
+    cy.afterEachTournament();
   });
 
   it('login sees open tournaments', () => {
