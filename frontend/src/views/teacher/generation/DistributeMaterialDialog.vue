@@ -70,8 +70,12 @@
               :key="chunk.id"
               class="reading-chunk d-flex"
               :class="{ unused: destinationsOf(destinations, chunk.id).length === 0 }"
+              role="button"
+              tabindex="0"
               data-cy="ReadingChunk"
               @click="openPicker({ chunk: chunk.id })"
+              @keydown.enter.self.prevent="openPicker({ chunk: chunk.id })"
+              @keydown.space.self.prevent="openPicker({ chunk: chunk.id })"
             >
               <div class="stripes" data-cy="ReadingStripes">
                 <span
@@ -155,7 +159,7 @@
                 <span class="font-weight-medium group-title" data-cy="GroupTitle">{{ group.title }}</span>
                 <span class="text-caption text-medium-emphasis ml-2 text-no-wrap">{{ group.chunkIds.length }} piece(s)</span>
                 <v-spacer />
-                <span class="d-flex flex-wrap justify-end ga-1 ml-2 destinations" data-cy="GroupDestination" @click="openPicker({ group: group.index })">
+                <span class="d-flex flex-wrap justify-end ga-1 ml-2 destinations" role="button" tabindex="0" data-cy="GroupDestination" @click="openPicker({ group: group.index })" @keydown.enter.prevent="openPicker({ group: group.index })" @keydown.space.prevent="openPicker({ group: group.index })">
                   <template v-if="groupTopics(group) === null">
                     <v-chip size="small" class="destination" data-cy="DestinationChip">Several topics</v-chip>
                   </template>
@@ -187,7 +191,7 @@
                       >{{ fullText.has(id) ? 'less' : 'more' }}</a
                     >
                   </div>
-                  <span class="d-flex flex-wrap justify-end ga-1 ml-2 destinations" data-cy="ChunkDestination" @click="openPicker({ chunk: id })">
+                  <span class="d-flex flex-wrap justify-end ga-1 ml-2 destinations" role="button" tabindex="0" data-cy="ChunkDestination" @click="openPicker({ chunk: id })" @keydown.enter.prevent="openPicker({ chunk: id })" @keydown.space.prevent="openPicker({ chunk: id })">
                     <v-chip v-if="destinationsOf(destinations, id).length === 0" size="x-small" class="destination" data-cy="DestinationChip">
                       No topic
                     </v-chip>

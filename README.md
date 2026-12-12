@@ -127,6 +127,7 @@ cd frontend
 npm install
 npm run dev
 ```
+* **Python services**: each has a `requirements.in` (what it needs) and a `requirements.txt`, the exact versions with hashes that its Docker image installs (`pip install --require-hashes --only-binary :all:`). To upgrade, compile again with `uv pip compile requirements.in --generate-hashes -o requirements.txt`.
 * **Question generation service** (`aqg-service`, port 8000) — writes the generated questions and the reply drafts in discussions
 ```
 cd aqg-service
