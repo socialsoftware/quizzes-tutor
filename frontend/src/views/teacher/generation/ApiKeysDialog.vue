@@ -86,7 +86,7 @@ const close = (open: boolean) => {
 watch(
   () => props.dialog,
   (open) => {
-    if (open) load();
+    if (open) void load();
   },
   { immediate: true }
 );

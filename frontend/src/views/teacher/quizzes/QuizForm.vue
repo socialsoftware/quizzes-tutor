@@ -97,7 +97,7 @@
             <v-tooltip location="bottom">
               <template v-slot:activator="{ props }">
                 <v-switch
-                  v-model="quiz.singleSession"
+                  v-model="rules.singleSession"
                   label="Open only once"
                   v-bind="props"
                   data-cy="SingleSession"
@@ -113,7 +113,7 @@
             <v-tooltip location="bottom">
               <template v-slot:activator="{ props }">
                 <v-switch
-                  v-model="quiz.safeBrowserOnly"
+                  v-model="rules.safeBrowserOnly"
                   label="Only in the Safe Exam Browser"
                   v-bind="props"
                   data-cy="SafeBrowserOnly"
@@ -126,10 +126,10 @@
             </v-tooltip>
           </v-col>
         </v-row>
-        <v-row v-if="quiz.safeBrowserOnly">
+        <v-row v-if="rules.safeBrowserOnly">
           <v-col cols="12">
             <v-text-field
-              v-model="quiz.sebConfigKey"
+              v-model="rules.sebConfigKey"
               label="Config Key of the Safe Exam Browser setup"
               hint="64 characters (0-9, a-f), shown by the Safe Exam Browser's configuration tool under Exam > Config Key. Keep it secret: whoever has it can pass for the browser. The students need the browser set up with that same configuration"
               persistent-hint
@@ -423,7 +423,7 @@
 
 <script setup lang="ts">
 import { withV2ColumnWidths } from '@/services/DataTableHeaders';
-import { ref, watch, computed } from 'vue';
+import { ref, reactive, watch, computed } from 'vue';
 import { useStore } from '@/store';
 import RemoteServices from '@/services/RemoteServices';
 import { Quiz } from '@/models/management/Quiz';
@@ -440,10 +440,23 @@ const props = defineProps<{
   editMode: boolean;
 }>();
 
-const emit = defineEmits(['switchMode', 'updateQuiz']);
+const emit = defineEmits(['switchMode', 'updateQuiz', 'updateRules']);
 const datePickerLocale = pt;
 
 const store = useStore();
+
+// The exam rules are edited in a copy and handed to the parent, which owns the quiz, with an event; the copy
+// follows the quiz when the parent changes it
+const rules = reactive({
+  singleSession: props.quiz.singleSession,
+  safeBrowserOnly: props.quiz.safeBrowserOnly,
+  sebConfigKey: props.quiz.sebConfigKey,
+});
+watch(
+  () => [props.quiz.singleSession, props.quiz.safeBrowserOnly, props.quiz.sebConfigKey] as const,
+  ([singleSession, safeBrowserOnly, sebConfigKey]) => Object.assign(rules, { singleSession, safeBrowserOnly, sebConfigKey })
+);
+watch(rules, () => emit('updateRules', { ...rules }));
 
 const quizQuestions = ref<Question[]>([]);
 const questions = ref<Question[]>([]);
@@ -469,7 +482,7 @@ const headers = ref<any[]>(withV2ColumnWidths([
 // The Safe Exam Browser setup is identified by its Config Key: 64 hexadecimal characters
 const SEB_KEY = /^[0-9a-fA-F]{64}$/;
 const sebKeyError = computed(() =>
-  props.quiz.safeBrowserOnly && !SEB_KEY.test((props.quiz.sebConfigKey ?? '').trim())
+  rules.safeBrowserOnly && !SEB_KEY.test((rules.sebConfigKey ?? '').trim())
     ? ['The Config Key has 64 hexadecimal characters']
     : []
 );

@@ -340,7 +340,7 @@ const loadModels = async () => {
 watch(() => props.topicsVersion, loadTopics);
 watch(() => props.keysVersion, loadModels);
 onMounted(() => {
-  loadTopics();
-  loadModels();
+  void loadTopics();
+  void loadModels();
 });
 </script>

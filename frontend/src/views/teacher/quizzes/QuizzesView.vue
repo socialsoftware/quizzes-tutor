@@ -4,6 +4,7 @@
       v-if="editMode && quiz"
       @switchMode="changeMode"
       @updateQuiz="updateQuiz"
+      @updateRules="updateRules"
       :edit-mode="editMode"
       :quiz="quiz"
     />
@@ -58,6 +59,11 @@ const editQuiz = async (quizId: number) => {
   } catch (error) {
     store.setError(error as string);
   }
+};
+
+// The exam rules of the quiz being edited, as the form changes them
+const updateRules = (rules: Partial<Quiz>) => {
+  if (quiz.value) Object.assign(quiz.value, rules);
 };
 
 const updateQuiz = (updatedQuiz: Quiz) => {

@@ -414,7 +414,7 @@ router.beforeEach(async (to) => {
 });
 
 router.afterEach(async (to) => {
-  refreshSafeExamBrowserKeys();
+  void refreshSafeExamBrowserKeys();
   const store = useStore();
   document.title = (to.meta?.title as string) || '';
   store.clearLoading();

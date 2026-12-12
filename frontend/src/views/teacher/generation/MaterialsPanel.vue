@@ -7,7 +7,9 @@
         Upload material
       </v-btn>
       <input
+        id="material-files"
         ref="fileInput"
+        aria-label="Choose the files of the material to upload"
         type="file"
         hidden
         multiple

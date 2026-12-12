@@ -51,7 +51,7 @@ const loadKeys = async () => {
 
 const onKeysChanged = () => {
   keysVersion.value++;
-  loadKeys();
+  void loadKeys();
 };
 
 onMounted(loadKeys);

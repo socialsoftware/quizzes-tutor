@@ -26,9 +26,9 @@
       <v-table v-else-if="usage" density="compact" data-cy="UsageTable">
         <thead>
           <tr>
-            <th class="text-left">Course</th>
-            <th v-for="day in usage.days" :key="day" class="text-center day" :title="day">{{ shortDay(day) }}</th>
-            <th class="text-center">Total</th>
+            <th scope="col" class="text-left">Course</th>
+            <th v-for="day in usage.days" :key="day" scope="col" class="text-center day" :title="day">{{ shortDay(day) }}</th>
+            <th scope="col" class="text-center">Total</th>
           </tr>
         </thead>
         <tbody>

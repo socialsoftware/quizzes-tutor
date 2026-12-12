@@ -57,7 +57,7 @@ jobs:
         codecov_yml_path: ./backend/codecov.yml
         
     - name: Publish backend unit tests Report
-      uses: ScalableCapital/action-surefire-report@v2
+      uses: ScalableCapital/action-surefire-report@4004a71652495d6ed111f5b717c2cf9aa0f37627 # v2
       with:
         check_name: Backend Unit Tests Report
         github_token: ${{ secrets.GITHUB_TOKEN }}
@@ -83,7 +83,7 @@ jobs:
         PSQL_INT_TEST_DB_PASSWORD: "postgres"
       
     - name: Publish integration tests Report
-      uses: ScalableCapital/action-surefire-report@v2
+      uses: ScalableCapital/action-surefire-report@4004a71652495d6ed111f5b717c2cf9aa0f37627 # v2
       with:
         check_name: Integration Tests Report
         github_token: ${{ secrets.GITHUB_TOKEN }}
@@ -101,7 +101,7 @@ jobs:
         PSQL_INT_TEST_DB_PASSWORD: "postgres"
              
     - name: Run Cypress tests
-      uses: cypress-io/github-action@v7
+      uses: cypress-io/github-action@0e7f4b3b230a150d0d6fc4ab044a593e2c497601 # v7
       with:
         record: true
         # Electron is deprecated in Cypress 16 and its renderer dies partway

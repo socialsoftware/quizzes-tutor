@@ -658,7 +658,7 @@ const close = () => {
 watch(
   () => [props.dialog, props.materialId],
   () => {
-    if (props.dialog) load();
+    if (props.dialog) void load();
   },
   { immediate: true }
 );

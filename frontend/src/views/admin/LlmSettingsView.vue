@@ -514,7 +514,7 @@ watch(
   () => (draft.value ? [draft.value.primary, ...draft.value.fallbacks, ...draft.value.teacherModels].map((choice) => choice.provider) : []),
   (providers) => {
     new Set(providers).forEach((provider) => {
-      if (provider !== 'ollama' && !catalog.value[provider]) loadModels(provider);
+      if (provider !== 'ollama' && !catalog.value[provider]) void loadModels(provider);
     });
   },
   { deep: true }

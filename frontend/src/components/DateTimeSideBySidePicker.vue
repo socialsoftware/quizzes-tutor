@@ -8,6 +8,7 @@
       <input
         type="text"
         class="dp--input dp--input-reg dp--input-icon-pad"
+        :aria-label="placeholder || 'Date and time'"
         readonly
         :placeholder="placeholder"
         :value="displayValue"
