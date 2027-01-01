@@ -56,8 +56,7 @@ class ImportUsersTest extends SpockTest {
         result.response.name == COURSE_1_NAME
         and:
         result.notification.getExceptions().size() > 0
-        for(TutorException e : result.notification.getExceptions())
-            e.getErrorMessage() == ErrorMessage.WRONG_FORMAT_ON_CSV_LINE
+        result.notification.getExceptions().every { it.getErrorMessage() == ErrorMessage.INVALID_CSV_FILE_FORMAT }
         and:
         userRepository.findAll().size() == usersInDataBase
         and: "no mail was sent"
@@ -97,8 +96,7 @@ class ImportUsersTest extends SpockTest {
         result.response.name == COURSE_1_NAME
         and:
         result.notification.getExceptions().size() > 0
-        for(TutorException e : result.notification.getExceptions())
-            e.getErrorMessage() == ErrorMessage.WRONG_FORMAT_ON_CSV_LINE
+        result.notification.getExceptions().every { it.getErrorMessage() == ErrorMessage.INVALID_CSV_FILE_FORMAT }
         and:
         userRepository.findAll().size() == usersInDataBase
         and: "no mail was sent"
