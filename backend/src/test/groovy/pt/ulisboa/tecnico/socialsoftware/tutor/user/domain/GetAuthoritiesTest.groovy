@@ -30,7 +30,7 @@ class GetAuthoritiesTest extends SpockTest {
         def iter = result.iterator()
         iter.next().getAuthority() == firstAuthority
         if (result.size() > 1)
-            iter.next().getAuthority() == secondAuthority
+            assert iter.next().getAuthority() == secondAuthority
 
         where:
         admin | role                 || size | firstAuthority  | secondAuthority

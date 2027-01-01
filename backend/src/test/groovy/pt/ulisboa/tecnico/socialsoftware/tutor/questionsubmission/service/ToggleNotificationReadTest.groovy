@@ -68,9 +68,9 @@ class ToggleNotificationReadTest extends SpockTest {
         questionSubmissionRepository.count() == 1L
         def result = questionSubmissionRepository.findAll().get(0)
         if (forTeacher) {
-            result.hasTeacherRead() == hasRead
+            assert result.hasTeacherRead() == hasRead
         } else {
-            result.hasStudentRead() == hasRead
+            assert result.hasStudentRead() == hasRead
         }
 
         where:

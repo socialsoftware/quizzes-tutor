@@ -75,9 +75,9 @@ class CreateQuizTest extends SpockTest {
         result.getAvailableDate() == DateHandler.toLocalDateTime(availableDate)
         result.getConclusionDate() == DateHandler.toLocalDateTime(conclusionDate)
         if (resultsDate == null) {
-            result.getResultsDate() == DateHandler.toLocalDateTime(conclusionDate)
+            assert result.getResultsDate() == DateHandler.toLocalDateTime(conclusionDate)
         } else {
-            result.getResultsDate() == DateHandler.toLocalDateTime(resultsDate)
+            assert result.getResultsDate() == DateHandler.toLocalDateTime(resultsDate)
         }
         result.getType() == quizType
         result.getQuizQuestionsNumber() == 1
